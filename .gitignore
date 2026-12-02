@@ -1,0 +1,7 @@
+# Studio local cache and build output
+.local/
+.objects/
+.entities/
+.tmh/
+.templates/
+*.nupkg

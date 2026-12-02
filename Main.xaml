@@ -1,0 +1,202 @@
+<Activity mc:Ignorable="sap sap2010" x:Class="Main" this:Main.in_CloudUrl="https://cloud.uipath.com" this:Main.in_ExternalAppAssetName="TM_ExternalApp" this:Main.in_ReportFormat="Pdf" this:Main.in_MaxAgeHours="24" xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:sap="http://schemas.microsoft.com/netfx/2009/xaml/activities/presentation" xmlns:sap2010="http://schemas.microsoft.com/netfx/2010/xaml/activities/presentation" xmlns:scg="clr-namespace:System.Collections.Generic;assembly=System.Private.CoreLib" xmlns:sco="clr-namespace:System.Collections.ObjectModel;assembly=System.Private.CoreLib" xmlns:this="clr-namespace:" xmlns:ui="http://schemas.uipath.com/workflow/activities" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <x:Members>
+    <x:Property Name="in_CloudUrl" Type="InArgument(x:String)" />
+    <x:Property Name="in_OrganizationName" Type="InArgument(x:String)" />
+    <x:Property Name="in_TenantName" Type="InArgument(x:String)" />
+    <x:Property Name="in_ExternalAppAssetName" Type="InArgument(x:String)" />
+    <x:Property Name="in_AssetFolderPath" Type="InArgument(x:String)" />
+    <x:Property Name="in_ProjectKey" Type="InArgument(x:String)" />
+    <x:Property Name="in_TestExecutionId" Type="InArgument(x:String)" />
+    <x:Property Name="in_ReportFormat" Type="InArgument(x:String)" />
+    <x:Property Name="in_EmailTo" Type="InArgument(x:String)" />
+    <x:Property Name="in_EmailCc" Type="InArgument(x:String)" />
+    <x:Property Name="in_TestSetKey" Type="InArgument(x:String)" />
+    <x:Property Name="in_MaxAgeHours" Type="InArgument(x:Int32)" />
+    <x:Property Name="UiPathEventObjectId" Type="InArgument(x:String)" />
+  </x:Members>
+  <VisualBasic.Settings>
+    <x:Null />
+  </VisualBasic.Settings>
+  <sap2010:WorkflowViewState.IdRef>ActivityBuilder_1</sap2010:WorkflowViewState.IdRef>
+  <TextExpression.NamespacesForImplementation>
+    <sco:Collection x:TypeArguments="x:String">
+      <x:String>GlobalConstantsNamespace</x:String>
+      <x:String>GlobalVariablesNamespace</x:String>
+      <x:String>Microsoft.VisualBasic</x:String>
+      <x:String>Microsoft.VisualBasic.Activities</x:String>
+      <x:String>System</x:String>
+      <x:String>System.Activities</x:String>
+      <x:String>System.Activities.Statements</x:String>
+      <x:String>System.Collections.Generic</x:String>
+      <x:String>System.Collections.ObjectModel</x:String>
+      <x:String>System.IO</x:String>
+      <x:String>System.Linq</x:String>
+      <x:String>System.Net</x:String>
+      <x:String>UiPath.Core</x:String>
+      <x:String>UiPath.Core.Activities</x:String>
+    </sco:Collection>
+  </TextExpression.NamespacesForImplementation>
+  <TextExpression.ReferencesForImplementation>
+    <sco:Collection x:TypeArguments="AssemblyReference">
+      <AssemblyReference>System</AssemblyReference>
+      <AssemblyReference>System.Activities</AssemblyReference>
+      <AssemblyReference>System.Private.CoreLib</AssemblyReference>
+      <AssemblyReference>System.Core</AssemblyReference>
+      <AssemblyReference>System.Linq</AssemblyReference>
+      <AssemblyReference>System.Collections</AssemblyReference>
+      <AssemblyReference>System.Runtime.Extensions</AssemblyReference>
+      <AssemblyReference>System.Net.Primitives</AssemblyReference>
+      <AssemblyReference>Microsoft.VisualBasic</AssemblyReference>
+      <AssemblyReference>mscorlib</AssemblyReference>
+      <AssemblyReference>UiPath.System.Activities</AssemblyReference>
+      <AssemblyReference>System.ObjectModel</AssemblyReference>
+      <AssemblyReference>System.ComponentModel.TypeConverter</AssemblyReference>
+    </sco:Collection>
+  </TextExpression.ReferencesForImplementation>
+  <Sequence DisplayName="Download Test Execution Report and Email It" sap2010:WorkflowViewState.IdRef="Sequence_1">
+    <Sequence.Variables>
+      <Variable x:TypeArguments="x:String" Name="missingInputs" />
+      <Variable x:TypeArguments="x:String" Name="reportFormat" />
+      <Variable x:TypeArguments="x:String" Name="testManagerApiUrl" />
+      <Variable x:TypeArguments="x:String" Name="outputFolder" />
+      <Variable x:TypeArguments="x:String" Name="accessToken" />
+      <Variable x:TypeArguments="x:String" Name="reportFilePath" />
+      <Variable x:TypeArguments="x:String" Name="executionName" />
+      <Variable x:TypeArguments="x:String" Name="emailSubject" />
+      <Variable x:TypeArguments="x:String" Name="emailBody" />
+      <Variable x:TypeArguments="x:String" Name="testExecutionId" />
+    </Sequence.Variables>
+    <sap:WorkflowViewStateService.ViewState>
+      <scg:Dictionary x:TypeArguments="x:String, x:Object">
+        <x:Boolean x:Key="IsExpanded">True</x:Boolean>
+      </scg:Dictionary>
+    </sap:WorkflowViewStateService.ViewState>
+    <Sequence DisplayName="Check Inputs" sap2010:WorkflowViewState.IdRef="Sequence_2">
+      <Assign DisplayName="Set Test Execution ID" sap2010:WorkflowViewState.IdRef="Assign_7">
+        <Assign.To>
+          <OutArgument x:TypeArguments="x:String">[testExecutionId]</OutArgument>
+        </Assign.To>
+        <Assign.Value>
+          <InArgument x:TypeArguments="x:String">[If(in_TestExecutionId, String.Empty).Trim()]</InArgument>
+        </Assign.Value>
+      </Assign>
+      <ui:LogMessage DisplayName="Log Run Mode" sap2010:WorkflowViewState.IdRef="LogMessage_4" Level="Info" Message="[If(Not String.IsNullOrWhiteSpace(in_TestExecutionId), &quot;Mode: single execution from in_TestExecutionId&quot;, If(Not String.IsNullOrWhiteSpace(UiPathEventObjectId), &quot;Mode: started by a Test Manager event trigger; reporting the newest finished run of &quot; &amp; If(String.IsNullOrWhiteSpace(in_TestSetKey), &quot;any test set&quot;, in_TestSetKey) &amp; &quot; in project &quot; &amp; in_ProjectKey, &quot;Mode: newest finished run of test set &quot; &amp; in_TestSetKey))]" />
+      <Assign DisplayName="List Missing Inputs" sap2010:WorkflowViewState.IdRef="Assign_1">
+        <Assign.To>
+          <OutArgument x:TypeArguments="x:String">[missingInputs]</OutArgument>
+        </Assign.To>
+        <Assign.Value>
+          <InArgument x:TypeArguments="x:String">[String.Join(", ", New Dictionary(Of String, String) From {{"in_CloudUrl", in_CloudUrl}, {"in_OrganizationName", in_OrganizationName}, {"in_TenantName", in_TenantName}, {"in_ExternalAppAssetName", in_ExternalAppAssetName}, {"in_ProjectKey", in_ProjectKey}, {"in_TestExecutionId (or in_TestSetKey, or start it from an event trigger)", If(testExecutionId &lt;&gt; String.Empty, testExecutionId, If(String.IsNullOrWhiteSpace(UiPathEventObjectId), in_TestSetKey, "event"))}, {"in_EmailTo", in_EmailTo}}.Where(Function(kv) String.IsNullOrWhiteSpace(kv.Value)).Select(Function(kv) kv.Key))]</InArgument>
+        </Assign.Value>
+      </Assign>
+      <If Condition="[missingInputs &lt;&gt; String.Empty]" DisplayName="If Inputs Are Missing" sap2010:WorkflowViewState.IdRef="If_1">
+        <If.Then>
+          <Throw DisplayName="Throw Missing Inputs" Exception="[New ArgumentException(&quot;Fill in these input arguments before running: &quot; &amp; missingInputs &amp; &quot;. See README.md.&quot;)]" sap2010:WorkflowViewState.IdRef="Throw_1" />
+        </If.Then>
+      </If>
+      <Assign DisplayName="Normalize Report Format" sap2010:WorkflowViewState.IdRef="Assign_2">
+        <Assign.To>
+          <OutArgument x:TypeArguments="x:String">[reportFormat]</OutArgument>
+        </Assign.To>
+        <Assign.Value>
+          <InArgument x:TypeArguments="x:String">[If(String.IsNullOrWhiteSpace(in_ReportFormat), "Pdf", in_ReportFormat.Trim().Substring(0, 1).ToUpperInvariant() &amp; in_ReportFormat.Trim().Substring(1).ToLowerInvariant())]</InArgument>
+        </Assign.Value>
+      </Assign>
+      <If Condition="[reportFormat &lt;&gt; &quot;Pdf&quot; AndAlso reportFormat &lt;&gt; &quot;Excel&quot;]" DisplayName="If Report Format Is Not Pdf or Excel" sap2010:WorkflowViewState.IdRef="If_2">
+        <If.Then>
+          <Throw DisplayName="Throw Invalid Report Format" Exception="[New ArgumentException(&quot;in_ReportFormat must be Pdf or Excel, not '&quot; &amp; in_ReportFormat &amp; &quot;'.&quot;)]" sap2010:WorkflowViewState.IdRef="Throw_2" />
+        </If.Then>
+      </If>
+      <Assign DisplayName="Build Test Manager API URL" sap2010:WorkflowViewState.IdRef="Assign_3">
+        <Assign.To>
+          <OutArgument x:TypeArguments="x:String">[testManagerApiUrl]</OutArgument>
+        </Assign.To>
+        <Assign.Value>
+          <InArgument x:TypeArguments="x:String">[in_CloudUrl.Trim().TrimEnd("/"c) &amp; "/" &amp; in_OrganizationName.Trim() &amp; "/" &amp; in_TenantName.Trim() &amp; "/testmanager_/api/v2"]</InArgument>
+        </Assign.Value>
+      </Assign>
+      <Assign DisplayName="Set Output Folder" sap2010:WorkflowViewState.IdRef="Assign_4">
+        <Assign.To>
+          <OutArgument x:TypeArguments="x:String">[outputFolder]</OutArgument>
+        </Assign.To>
+        <Assign.Value>
+          <InArgument x:TypeArguments="x:String">[Path.Combine(Path.GetTempPath(), "TestManagerReports", DateTime.Now.ToString("yyyyMMdd_HHmmss"))]</InArgument>
+        </Assign.Value>
+      </Assign>
+      <ui:LogMessage DisplayName="Log Run Settings" sap2010:WorkflowViewState.IdRef="LogMessage_1" Level="Info" Message="[&quot;Exporting &quot; &amp; reportFormat &amp; &quot; report for &quot; &amp; If(testExecutionId = String.Empty, &quot;the newest finished run of &quot; &amp; If(String.IsNullOrWhiteSpace(in_TestSetKey), &quot;any test set&quot;, in_TestSetKey), &quot;execution &quot; &amp; testExecutionId) &amp; &quot; in project &quot; &amp; in_ProjectKey &amp; &quot; from &quot; &amp; testManagerApiUrl]" />
+    </Sequence>
+    <ui:InvokeWorkflowFile ArgumentsVariable="{x:Null}" DisplayName="Get Test Manager Access Token" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_1" UnSafe="False" WorkflowFileName="Workflows\TestManager_GetAccessToken.xaml">
+      <ui:InvokeWorkflowFile.Arguments>
+        <InArgument x:TypeArguments="x:String" x:Key="in_CloudUrl">[in_CloudUrl.Trim()]</InArgument>
+        <InArgument x:TypeArguments="x:String" x:Key="in_OrganizationName">[in_OrganizationName]</InArgument>
+        <InArgument x:TypeArguments="x:String" x:Key="in_ExternalAppAssetName">[in_ExternalAppAssetName]</InArgument>
+        <InArgument x:TypeArguments="x:String" x:Key="in_AssetFolderPath">[in_AssetFolderPath]</InArgument>
+        <OutArgument x:TypeArguments="x:String" x:Key="out_AccessToken">[accessToken]</OutArgument>
+      </ui:InvokeWorkflowFile.Arguments>
+    </ui:InvokeWorkflowFile>
+    <If Condition="[testExecutionId = String.Empty]" DisplayName="If No Execution ID, Find the Newest Run of the Test Set" sap2010:WorkflowViewState.IdRef="If_3">
+      <If.Then>
+        <ui:InvokeWorkflowFile ArgumentsVariable="{x:Null}" DisplayName="Find Latest Finished Execution" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_4" UnSafe="False" WorkflowFileName="Workflows\TestManager_FindLatestExecution.xaml">
+          <ui:InvokeWorkflowFile.Arguments>
+            <InArgument x:TypeArguments="x:String" x:Key="in_TestManagerApiUrl">[testManagerApiUrl]</InArgument>
+            <InArgument x:TypeArguments="x:String" x:Key="in_AccessToken">[accessToken]</InArgument>
+            <InArgument x:TypeArguments="x:String" x:Key="in_ProjectKey">[in_ProjectKey]</InArgument>
+            <InArgument x:TypeArguments="x:String" x:Key="in_TestSetKey">[in_TestSetKey]</InArgument>
+            <InArgument x:TypeArguments="x:Int32" x:Key="in_MaxAgeHours">[in_MaxAgeHours]</InArgument>
+            <OutArgument x:TypeArguments="x:String" x:Key="out_TestExecutionId">[testExecutionId]</OutArgument>
+          </ui:InvokeWorkflowFile.Arguments>
+        </ui:InvokeWorkflowFile>
+      </If.Then>
+    </If>
+    <If Condition="[testExecutionId &lt;&gt; String.Empty]" DisplayName="If There Is a Run to Report" sap2010:WorkflowViewState.IdRef="If_4">
+      <If.Then>
+        <Sequence DisplayName="Export and Email the Report" sap2010:WorkflowViewState.IdRef="Sequence_4">
+
+    <ui:InvokeWorkflowFile ArgumentsVariable="{x:Null}" DisplayName="Export and Download Test Execution Report" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_2" UnSafe="False" WorkflowFileName="Workflows\TestManager_ExportExecutionReport.xaml">
+      <ui:InvokeWorkflowFile.Arguments>
+        <InArgument x:TypeArguments="x:String" x:Key="in_TestManagerApiUrl">[testManagerApiUrl]</InArgument>
+        <InArgument x:TypeArguments="x:String" x:Key="in_AccessToken">[accessToken]</InArgument>
+        <InArgument x:TypeArguments="x:String" x:Key="in_ProjectKey">[in_ProjectKey]</InArgument>
+        <InArgument x:TypeArguments="x:String" x:Key="in_TestExecutionId">[testExecutionId]</InArgument>
+        <InArgument x:TypeArguments="x:String" x:Key="in_ReportFormat">[reportFormat]</InArgument>
+        <InArgument x:TypeArguments="x:String" x:Key="in_OutputFolder">[outputFolder]</InArgument>
+        <OutArgument x:TypeArguments="x:String" x:Key="out_ReportFilePath">[reportFilePath]</OutArgument>
+        <OutArgument x:TypeArguments="x:String" x:Key="out_ExecutionName">[executionName]</OutArgument>
+      </ui:InvokeWorkflowFile.Arguments>
+    </ui:InvokeWorkflowFile>
+    <Sequence DisplayName="Compose Email" sap2010:WorkflowViewState.IdRef="Sequence_3">
+      <Assign DisplayName="Set Email Subject" sap2010:WorkflowViewState.IdRef="Assign_5">
+        <Assign.To>
+          <OutArgument x:TypeArguments="x:String">[emailSubject]</OutArgument>
+        </Assign.To>
+        <Assign.Value>
+          <InArgument x:TypeArguments="x:String">["Test execution report: " &amp; executionName]</InArgument>
+        </Assign.Value>
+      </Assign>
+      <Assign DisplayName="Set Email Body" sap2010:WorkflowViewState.IdRef="Assign_6">
+        <Assign.To>
+          <OutArgument x:TypeArguments="x:String">[emailBody]</OutArgument>
+        </Assign.To>
+        <Assign.Value>
+          <InArgument x:TypeArguments="x:String">["&lt;p&gt;Hello,&lt;/p&gt;&lt;p&gt;Attached is the " &amp; reportFormat &amp; " report for the test execution &lt;b&gt;" &amp; WebUtility.HtmlEncode(executionName) &amp; "&lt;/b&gt; in Test Manager project &lt;b&gt;" &amp; WebUtility.HtmlEncode(in_ProjectKey) &amp; "&lt;/b&gt;.&lt;/p&gt;&lt;p&gt;This email was sent by a UiPath automation.&lt;/p&gt;"]</InArgument>
+        </Assign.Value>
+      </Assign>
+    </Sequence>
+    <ui:InvokeWorkflowFile ArgumentsVariable="{x:Null}" DisplayName="Send Report Email" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_3" UnSafe="False" WorkflowFileName="Workflows\Email_SendReport.xaml">
+      <ui:InvokeWorkflowFile.Arguments>
+        <InArgument x:TypeArguments="x:String" x:Key="in_EmailTo">[in_EmailTo]</InArgument>
+        <InArgument x:TypeArguments="x:String" x:Key="in_EmailCc">[in_EmailCc]</InArgument>
+        <InArgument x:TypeArguments="x:String" x:Key="in_Subject">[emailSubject]</InArgument>
+        <InArgument x:TypeArguments="x:String" x:Key="in_HtmlBody">[emailBody]</InArgument>
+        <InArgument x:TypeArguments="x:String" x:Key="in_AttachmentPath">[reportFilePath]</InArgument>
+      </ui:InvokeWorkflowFile.Arguments>
+    </ui:InvokeWorkflowFile>
+    <ui:LogMessage DisplayName="Log Done" sap2010:WorkflowViewState.IdRef="LogMessage_2" Level="Info" Message="[&quot;Done. Report &quot; &amp; Path.GetFileName(reportFilePath) &amp; &quot; sent to &quot; &amp; in_EmailTo]" />
+        </Sequence>
+      </If.Then>
+      <If.Else>
+        <ui:LogMessage DisplayName="Log Nothing to Send" sap2010:WorkflowViewState.IdRef="LogMessage_3" Level="Warn" Message="[&quot;No recent finished run of &quot; &amp; If(String.IsNullOrWhiteSpace(in_TestSetKey), &quot;any test set&quot;, in_TestSetKey) &amp; &quot; was found, so no report was sent.&quot;]" />
+      </If.Else>
+    </If>
+  </Sequence>
+</Activity>

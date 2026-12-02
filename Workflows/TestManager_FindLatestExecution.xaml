@@ -1,0 +1,161 @@
+<Activity mc:Ignorable="sap sap2010" x:Class="Workflows_TestManager_FindLatestExecution" mva:VisualBasic.Settings="{x:Null}" sap2010:WorkflowViewState.IdRef="ActivityBuilder_1"
+xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities"
+xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+xmlns:mva="clr-namespace:Microsoft.VisualBasic.Activities;assembly=System.Activities"
+xmlns:njl="clr-namespace:Newtonsoft.Json.Linq;assembly=Newtonsoft.Json"
+xmlns:s="clr-namespace:System;assembly=System.Private.CoreLib"
+xmlns:sap="http://schemas.microsoft.com/netfx/2009/xaml/activities/presentation"
+xmlns:sap2010="http://schemas.microsoft.com/netfx/2010/xaml/activities/presentation"
+xmlns:scg="clr-namespace:System.Collections.Generic;assembly=System.Private.CoreLib"
+xmlns:sco="clr-namespace:System.Collections.ObjectModel;assembly=System.Private.CoreLib"
+xmlns:sio="clr-namespace:System.IO;assembly=System.Private.CoreLib"
+xmlns:ui="http://schemas.uipath.com/workflow/activities"
+xmlns:uwah="clr-namespace:UiPath.Web.Activities.Http;assembly=UiPath.Web.Activities"
+xmlns:uwahm="clr-namespace:UiPath.Web.Activities.Http.Models;assembly=UiPath.Web.Activities"
+xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <x:Members>
+    <x:Property Name="in_TestManagerApiUrl" Type="InArgument(x:String)" />
+    <x:Property Name="in_AccessToken" Type="InArgument(x:String)" />
+    <x:Property Name="in_ProjectKey" Type="InArgument(x:String)" />
+    <x:Property Name="in_TestSetKey" Type="InArgument(x:String)" />
+    <x:Property Name="in_MaxAgeHours" Type="InArgument(x:Int32)" />
+    <x:Property Name="out_TestExecutionId" Type="OutArgument(x:String)" />
+  </x:Members>
+  <TextExpression.NamespacesForImplementation>
+    <sco:Collection x:TypeArguments="x:String">
+      <x:String>System</x:String>
+      <x:String>System.Collections.Generic</x:String>
+      <x:String>System.IO</x:String>
+      <x:String>System.Linq</x:String>
+      <x:String>System.Activities</x:String>
+      <x:String>System.Activities.Statements</x:String>
+      <x:String>Microsoft.VisualBasic</x:String>
+      <x:String>Microsoft.VisualBasic.Activities</x:String>
+      <x:String>UiPath.Core</x:String>
+      <x:String>UiPath.Core.Activities</x:String>
+      <x:String>Newtonsoft.Json.Linq</x:String>
+      <x:String>UiPath.Web.Activities.Http</x:String>
+      <x:String>UiPath.Web.Activities.Http.Models</x:String>
+    </sco:Collection>
+  </TextExpression.NamespacesForImplementation>
+  <TextExpression.ReferencesForImplementation>
+    <sco:Collection x:TypeArguments="AssemblyReference">
+      <AssemblyReference>System</AssemblyReference>
+      <AssemblyReference>System.Activities</AssemblyReference>
+      <AssemblyReference>System.Private.CoreLib</AssemblyReference>
+      <AssemblyReference>System.Core</AssemblyReference>
+      <AssemblyReference>System.Linq</AssemblyReference>
+      <AssemblyReference>System.Collections</AssemblyReference>
+      <AssemblyReference>Microsoft.VisualBasic</AssemblyReference>
+      <AssemblyReference>mscorlib</AssemblyReference>
+      <AssemblyReference>UiPath.System.Activities</AssemblyReference>
+      <AssemblyReference>UiPath.Platform</AssemblyReference>
+      <AssemblyReference>Newtonsoft.Json</AssemblyReference>
+      <AssemblyReference>UiPath.Web.Activities</AssemblyReference>
+    </sco:Collection>
+  </TextExpression.ReferencesForImplementation>
+  <Sequence DisplayName="Find Latest Finished Execution of Test Set" sap2010:WorkflowViewState.IdRef="Sequence_1">
+    <Sequence.Variables>
+      <Variable x:TypeArguments="uwahm:HttpResponseSummary" Name="apiResponse" />
+      <Variable x:TypeArguments="x:String" Name="projectId" />
+      <Variable x:TypeArguments="njl:JObject" Name="latestExecution" />
+      <Variable x:TypeArguments="s:DateTimeOffset" Name="finishedAt" />
+      <Variable x:TypeArguments="scg:Dictionary(x:String, x:String)" Name="jsonHeaders" Default="[New Dictionary(Of String, String) From {{&quot;Accept&quot;, &quot;application/json&quot;}}]" />
+    </Sequence.Variables>
+      <uwah:NetHttpRequest BasicAuthPassword="{x:Null}" BasicAuthSecurePassword="{x:Null}" BasicAuthUsername="{x:Null}" BinaryPayload="{x:Null}" ClientCertPassword="{x:Null}" ClientCertPath="{x:Null}" ClientCertSecurePassword="{x:Null}" Cookies="{x:Null}" CustomNegotiatedAuthCredentials="{x:Null}" FilePath="{x:Null}" FormData="{x:Null}" FormDataParts="{x:Null}" LocalFiles="{x:Null}" OutputFileName="{x:Null}" OutputFileTargetFolder="{x:Null}" Parameters="{x:Null}" PathResource="{x:Null}" ProxyConfiguration="{x:Null}" ResourceFiles="{x:Null}" RetryStatusCodes="{x:Null}" TextPayload="{x:Null}" AuthenticationType="OAuthToken" ContinueOnError="True" DisableSslVerification="False" DisplayName="GET Project by Key" EnableCookies="False" FileOverwrite="AutoRename" FollowRedirects="True" InitialDelay="500" MaxRedirects="3" MaxRetryAfterDelay="30000" Method="GET" Multiplier="2" PreferRetryAfterValue="True" RequestBodyType="None" RetryCount="3" SaveRawRequestResponse="False" SaveResponseAsFile="False" TextPayloadContentType="application/json" TextPayloadEncoding="UTF-8" TlsProtocol="Automatic" UseJitter="True" UseOsNegotiatedAuthCredentials="True" sap2010:WorkflowViewState.IdRef="NetHttpRequest_1" Headers="[jsonHeaders]" OAuthToken="[in_AccessToken]" RequestUrl="[in_TestManagerApiUrl &amp; &quot;/projects/prefix/&quot; &amp; Uri.EscapeDataString(in_ProjectKey.Trim())]" Result="[apiResponse]">
+        <uwah:NetHttpRequest.TimeoutInMiliseconds>
+          <InArgument x:TypeArguments="s:Nullable(x:Int32)">
+            <Literal x:TypeArguments="s:Nullable(x:Int32)" Value="30000" />
+          </InArgument>
+        </uwah:NetHttpRequest.TimeoutInMiliseconds>
+      </uwah:NetHttpRequest>
+    <If Condition="[CInt(apiResponse.StatusCode) &lt;&gt; 200]" DisplayName="If Project Not Found" sap2010:WorkflowViewState.IdRef="If_1">
+      <If.Then>
+        <Throw DisplayName="Throw Project Error" Exception="[New Exception(&quot;Could not find Test Manager project '&quot; &amp; in_ProjectKey &amp; &quot;' (HTTP &quot; &amp; CInt(apiResponse.StatusCode).ToString &amp; &quot;). Check the project key and that the external app has the TM.Projects scope. Response: &quot; &amp; apiResponse.TextContent)]" sap2010:WorkflowViewState.IdRef="Throw_1" />
+      </If.Then>
+    </If>
+    <Assign DisplayName="Read Project ID" sap2010:WorkflowViewState.IdRef="Assign_1">
+      <Assign.To>
+        <OutArgument x:TypeArguments="x:String">[projectId]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="x:String">[JObject.Parse(apiResponse.TextContent).GetValue("id", StringComparison.OrdinalIgnoreCase).ToString]</InArgument>
+      </Assign.Value>
+    </Assign>
+      <uwah:NetHttpRequest BasicAuthPassword="{x:Null}" BasicAuthSecurePassword="{x:Null}" BasicAuthUsername="{x:Null}" BinaryPayload="{x:Null}" ClientCertPassword="{x:Null}" ClientCertPath="{x:Null}" ClientCertSecurePassword="{x:Null}" Cookies="{x:Null}" CustomNegotiatedAuthCredentials="{x:Null}" FilePath="{x:Null}" FormData="{x:Null}" FormDataParts="{x:Null}" LocalFiles="{x:Null}" OutputFileName="{x:Null}" OutputFileTargetFolder="{x:Null}" Parameters="{x:Null}" PathResource="{x:Null}" ProxyConfiguration="{x:Null}" ResourceFiles="{x:Null}" RetryStatusCodes="{x:Null}" AuthenticationType="OAuthToken" ContinueOnError="True" DisableSslVerification="False" DisplayName="POST Find Finished Executions" EnableCookies="False" FileOverwrite="AutoRename" FollowRedirects="True" InitialDelay="500" MaxRedirects="3" MaxRetryAfterDelay="30000" Method="POST" Multiplier="2" PreferRetryAfterValue="True" RequestBodyType="Text" RetryCount="3" SaveRawRequestResponse="False" SaveResponseAsFile="False" TextPayloadContentType="application/json" TextPayloadEncoding="UTF-8" TlsProtocol="Automatic" UseJitter="True" UseOsNegotiatedAuthCredentials="True" sap2010:WorkflowViewState.IdRef="NetHttpRequest_2" Headers="[jsonHeaders]" OAuthToken="[in_AccessToken]" RequestUrl="[in_TestManagerApiUrl &amp; &quot;/&quot; &amp; projectId &amp; &quot;/testexecutions/filtered&quot;]" TextPayload="[New JObject(New JProperty(&quot;projectid&quot;, projectId), New JProperty(&quot;executionStatus&quot;, &quot;finished&quot;), New JProperty(&quot;orderBy&quot;, &quot;executionFinished desc&quot;), New JProperty(&quot;top&quot;, 100), New JProperty(&quot;skip&quot;, 0)).ToString()]" Result="[apiResponse]">
+        <uwah:NetHttpRequest.TimeoutInMiliseconds>
+          <InArgument x:TypeArguments="s:Nullable(x:Int32)">
+            <Literal x:TypeArguments="s:Nullable(x:Int32)" Value="30000" />
+          </InArgument>
+        </uwah:NetHttpRequest.TimeoutInMiliseconds>
+      </uwah:NetHttpRequest>
+    <If Condition="[CInt(apiResponse.StatusCode) &lt;&gt; 200]" DisplayName="If Search Failed" sap2010:WorkflowViewState.IdRef="If_2">
+      <If.Then>
+        <Throw DisplayName="Throw Search Error" Exception="[New Exception(&quot;Could not list finished test executions (HTTP &quot; &amp; CInt(apiResponse.StatusCode).ToString &amp; &quot;). Check that the external app has the TM.TestExecutions scope. Response: &quot; &amp; apiResponse.TextContent)]" sap2010:WorkflowViewState.IdRef="Throw_2" />
+      </If.Then>
+    </If>
+    <Assign DisplayName="Pick Newest Run of the Test Set" sap2010:WorkflowViewState.IdRef="Assign_2">
+      <Assign.To>
+        <OutArgument x:TypeArguments="njl:JObject">[latestExecution]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="njl:JObject">[CType(If(JObject.Parse(apiResponse.TextContent).GetValue("data", StringComparison.OrdinalIgnoreCase), New JArray()), JArray).OfType(Of JObject)().FirstOrDefault(Function(x) String.IsNullOrWhiteSpace(in_TestSetKey) OrElse String.Equals(If(x.GetValue("testSetObjKey", StringComparison.OrdinalIgnoreCase), JValue.CreateNull()).ToString(), in_TestSetKey.Trim(), StringComparison.OrdinalIgnoreCase))]</InArgument>
+      </Assign.Value>
+    </Assign>
+    <If Condition="[latestExecution Is Nothing]" DisplayName="If No Finished Run Found" sap2010:WorkflowViewState.IdRef="If_3">
+      <If.Then>
+        <Sequence DisplayName="No Run Found" sap2010:WorkflowViewState.IdRef="Sequence_2">
+          <Assign DisplayName="Return No Execution" sap2010:WorkflowViewState.IdRef="Assign_3">
+            <Assign.To>
+              <OutArgument x:TypeArguments="x:String">[out_TestExecutionId]</OutArgument>
+            </Assign.To>
+            <Assign.Value>
+              <InArgument x:TypeArguments="x:String">[String.Empty]</InArgument>
+            </Assign.Value>
+          </Assign>
+          <ui:LogMessage DisplayName="Log No Run Found" sap2010:WorkflowViewState.IdRef="LogMessage_1" Level="Warn" Message="[&quot;No finished execution of &quot; &amp; If(String.IsNullOrWhiteSpace(in_TestSetKey), &quot;any test set&quot;, in_TestSetKey) &amp; &quot; is among the 100 most recently finished executions of project &quot; &amp; in_ProjectKey &amp; &quot;. No report is sent.&quot;]" />
+        </Sequence>
+      </If.Then>
+      <If.Else>
+        <Sequence DisplayName="Check the Run Is Recent" sap2010:WorkflowViewState.IdRef="Sequence_3">
+          <Assign DisplayName="Read Finished Time" sap2010:WorkflowViewState.IdRef="Assign_4">
+            <Assign.To>
+              <OutArgument x:TypeArguments="s:DateTimeOffset">[finishedAt]</OutArgument>
+            </Assign.To>
+            <Assign.Value>
+              <InArgument x:TypeArguments="s:DateTimeOffset">[latestExecution.GetValue("executionFinished", StringComparison.OrdinalIgnoreCase).ToObject(Of DateTimeOffset)()]</InArgument>
+            </Assign.Value>
+          </Assign>
+          <If Condition="[in_MaxAgeHours &gt; 0 AndAlso finishedAt &lt; DateTimeOffset.UtcNow.AddHours(-in_MaxAgeHours)]" DisplayName="If Run Is Older Than in_MaxAgeHours" sap2010:WorkflowViewState.IdRef="If_4">
+            <If.Then>
+              <Sequence DisplayName="Run Too Old" sap2010:WorkflowViewState.IdRef="Sequence_4">
+                <Assign DisplayName="Return No Execution" sap2010:WorkflowViewState.IdRef="Assign_5">
+                  <Assign.To>
+                    <OutArgument x:TypeArguments="x:String">[out_TestExecutionId]</OutArgument>
+                  </Assign.To>
+                  <Assign.Value>
+                    <InArgument x:TypeArguments="x:String">[String.Empty]</InArgument>
+                  </Assign.Value>
+                </Assign>
+                <ui:LogMessage DisplayName="Log Run Too Old" sap2010:WorkflowViewState.IdRef="LogMessage_2" Level="Warn" Message="[&quot;The newest finished run of &quot; &amp; If(String.IsNullOrWhiteSpace(in_TestSetKey), &quot;any test set&quot;, in_TestSetKey) &amp; &quot; (&quot; &amp; latestExecution.GetValue(&quot;name&quot;, StringComparison.OrdinalIgnoreCase).ToString &amp; &quot;) finished at &quot; &amp; finishedAt.ToString(&quot;u&quot;) &amp; &quot;, more than &quot; &amp; in_MaxAgeHours.ToString &amp; &quot; hours ago. No report is sent.&quot;]" />
+              </Sequence>
+            </If.Then>
+            <If.Else>
+              <Sequence DisplayName="Return the Run" sap2010:WorkflowViewState.IdRef="Sequence_5">
+                <Assign DisplayName="Return Execution ID" sap2010:WorkflowViewState.IdRef="Assign_6">
+                  <Assign.To>
+                    <OutArgument x:TypeArguments="x:String">[out_TestExecutionId]</OutArgument>
+                  </Assign.To>
+                  <Assign.Value>
+                    <InArgument x:TypeArguments="x:String">[latestExecution.GetValue("id", StringComparison.OrdinalIgnoreCase).ToString]</InArgument>
+                  </Assign.Value>
+                </Assign>
+                <ui:LogMessage DisplayName="Log Run Found" sap2010:WorkflowViewState.IdRef="LogMessage_3" Level="Info" Message="[&quot;Newest finished run of &quot; &amp; If(String.IsNullOrWhiteSpace(in_TestSetKey), &quot;any test set&quot;, in_TestSetKey) &amp; &quot;: &quot; &amp; latestExecution.GetValue(&quot;name&quot;, StringComparison.OrdinalIgnoreCase).ToString &amp; &quot;, finished &quot; &amp; finishedAt.ToString(&quot;u&quot;) &amp; &quot; (ID &quot; &amp; out_TestExecutionId &amp; &quot;)&quot;]" />
+              </Sequence>
+            </If.Else>
+          </If>
+        </Sequence>
+      </If.Else>
+    </If>
+  </Sequence>
+</Activity>

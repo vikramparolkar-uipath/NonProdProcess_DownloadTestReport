@@ -1,0 +1,6 @@
+{
+  "Name": "NonProdProcess_DownloadTestReport",
+  "ProjectType": "Process",
+  "Description": "Exports a Test Manager test execution report (PDF or Excel) through the Test Manager API and emails it.",
+  "MainFile": "Main.xaml"
+}

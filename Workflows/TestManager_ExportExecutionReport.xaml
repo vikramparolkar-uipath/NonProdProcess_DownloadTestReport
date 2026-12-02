@@ -1,0 +1,221 @@
+<Activity mc:Ignorable="sap sap2010" x:Class="Workflows_TestManager_ExportExecutionReport" mva:VisualBasic.Settings="{x:Null}" sap2010:WorkflowViewState.IdRef="ActivityBuilder_1"
+xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities"
+xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+xmlns:mva="clr-namespace:Microsoft.VisualBasic.Activities;assembly=System.Activities"
+xmlns:njl="clr-namespace:Newtonsoft.Json.Linq;assembly=Newtonsoft.Json"
+xmlns:s="clr-namespace:System;assembly=System.Private.CoreLib"
+xmlns:sap="http://schemas.microsoft.com/netfx/2009/xaml/activities/presentation"
+xmlns:sap2010="http://schemas.microsoft.com/netfx/2010/xaml/activities/presentation"
+xmlns:scg="clr-namespace:System.Collections.Generic;assembly=System.Private.CoreLib"
+xmlns:sco="clr-namespace:System.Collections.ObjectModel;assembly=System.Private.CoreLib"
+xmlns:sio="clr-namespace:System.IO;assembly=System.Private.CoreLib"
+xmlns:ui="http://schemas.uipath.com/workflow/activities"
+xmlns:uwah="clr-namespace:UiPath.Web.Activities.Http;assembly=UiPath.Web.Activities"
+xmlns:uwahm="clr-namespace:UiPath.Web.Activities.Http.Models;assembly=UiPath.Web.Activities"
+xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <x:Members>
+    <x:Property Name="in_TestManagerApiUrl" Type="InArgument(x:String)" />
+    <x:Property Name="in_AccessToken" Type="InArgument(x:String)" />
+    <x:Property Name="in_ProjectKey" Type="InArgument(x:String)" />
+    <x:Property Name="in_TestExecutionId" Type="InArgument(x:String)" />
+    <x:Property Name="in_ReportFormat" Type="InArgument(x:String)" />
+    <x:Property Name="in_OutputFolder" Type="InArgument(x:String)" />
+    <x:Property Name="out_ReportFilePath" Type="OutArgument(x:String)" />
+    <x:Property Name="out_ExecutionName" Type="OutArgument(x:String)" />
+  </x:Members>
+  <TextExpression.NamespacesForImplementation>
+    <sco:Collection x:TypeArguments="x:String">
+      <x:String>System</x:String>
+      <x:String>System.Collections.Generic</x:String>
+      <x:String>System.IO</x:String>
+      <x:String>System.Linq</x:String>
+      <x:String>System.Activities</x:String>
+      <x:String>System.Activities.Statements</x:String>
+      <x:String>Microsoft.VisualBasic</x:String>
+      <x:String>Microsoft.VisualBasic.Activities</x:String>
+      <x:String>UiPath.Core</x:String>
+      <x:String>UiPath.Core.Activities</x:String>
+      <x:String>Newtonsoft.Json.Linq</x:String>
+      <x:String>UiPath.Web.Activities.Http</x:String>
+      <x:String>UiPath.Web.Activities.Http.Models</x:String>
+    </sco:Collection>
+  </TextExpression.NamespacesForImplementation>
+  <TextExpression.ReferencesForImplementation>
+    <sco:Collection x:TypeArguments="AssemblyReference">
+      <AssemblyReference>System</AssemblyReference>
+      <AssemblyReference>System.Activities</AssemblyReference>
+      <AssemblyReference>System.Private.CoreLib</AssemblyReference>
+      <AssemblyReference>System.Core</AssemblyReference>
+      <AssemblyReference>System.Linq</AssemblyReference>
+      <AssemblyReference>System.Collections</AssemblyReference>
+      <AssemblyReference>Microsoft.VisualBasic</AssemblyReference>
+      <AssemblyReference>mscorlib</AssemblyReference>
+      <AssemblyReference>UiPath.System.Activities</AssemblyReference>
+      <AssemblyReference>UiPath.Platform</AssemblyReference>
+      <AssemblyReference>Newtonsoft.Json</AssemblyReference>
+      <AssemblyReference>UiPath.Web.Activities</AssemblyReference>
+    </sco:Collection>
+  </TextExpression.ReferencesForImplementation>
+  <Sequence DisplayName="Export Test Execution Report" sap2010:WorkflowViewState.IdRef="Sequence_1">
+    <Sequence.Variables>
+      <Variable x:TypeArguments="uwahm:HttpResponseSummary" Name="apiResponse" />
+      <Variable x:TypeArguments="x:String" Name="projectId" />
+      <Variable x:TypeArguments="x:String" Name="exportJobId" />
+      <Variable x:TypeArguments="x:String" Name="exportJobStatus" Default="Initiated" />
+      <Variable x:TypeArguments="x:String" Name="attachmentId" />
+      <Variable x:TypeArguments="s:DateTime" Name="pollDeadline" />
+      <Variable x:TypeArguments="s:TimeSpan" Name="pollInterval" Default="00:00:05" />
+      <Variable x:TypeArguments="s:TimeSpan" Name="exportTimeout" Default="00:15:00" />
+      <Variable x:TypeArguments="scg:Dictionary(x:String, x:String)" Name="jsonHeaders" Default="[New Dictionary(Of String, String) From {{&quot;Accept&quot;, &quot;application/json&quot;}}]" />
+    </Sequence.Variables>
+    <Sequence DisplayName="1. Resolve Project ID from Project Key" sap2010:WorkflowViewState.IdRef="Sequence_2">
+      <uwah:NetHttpRequest BasicAuthPassword="{x:Null}" BasicAuthSecurePassword="{x:Null}" BasicAuthUsername="{x:Null}" BinaryPayload="{x:Null}" ClientCertPassword="{x:Null}" ClientCertPath="{x:Null}" ClientCertSecurePassword="{x:Null}" Cookies="{x:Null}" CustomNegotiatedAuthCredentials="{x:Null}" FilePath="{x:Null}" FormData="{x:Null}" FormDataParts="{x:Null}" LocalFiles="{x:Null}" OutputFileName="{x:Null}" OutputFileTargetFolder="{x:Null}" Parameters="{x:Null}" PathResource="{x:Null}" ProxyConfiguration="{x:Null}" ResourceFiles="{x:Null}" RetryStatusCodes="{x:Null}" TextPayload="{x:Null}" AuthenticationType="OAuthToken" ContinueOnError="True" DisableSslVerification="False" DisplayName="GET Project by Key" EnableCookies="False" FileOverwrite="AutoRename" FollowRedirects="True" InitialDelay="500" MaxRedirects="3" MaxRetryAfterDelay="30000" Method="GET" Multiplier="2" PreferRetryAfterValue="True" RequestBodyType="None" RetryCount="3" SaveRawRequestResponse="False" SaveResponseAsFile="False" TextPayloadContentType="application/json" TextPayloadEncoding="UTF-8" TlsProtocol="Automatic" UseJitter="True" UseOsNegotiatedAuthCredentials="True" sap2010:WorkflowViewState.IdRef="NetHttpRequest_1" Headers="[jsonHeaders]" OAuthToken="[in_AccessToken]" RequestUrl="[in_TestManagerApiUrl &amp; &quot;/projects/prefix/&quot; &amp; Uri.EscapeDataString(in_ProjectKey.Trim())]" Result="[apiResponse]">
+        <uwah:NetHttpRequest.TimeoutInMiliseconds>
+          <InArgument x:TypeArguments="s:Nullable(x:Int32)">
+            <Literal x:TypeArguments="s:Nullable(x:Int32)" Value="30000" />
+          </InArgument>
+        </uwah:NetHttpRequest.TimeoutInMiliseconds>
+      </uwah:NetHttpRequest>
+      <If Condition="[CInt(apiResponse.StatusCode) &lt;&gt; 200]" DisplayName="If Project Not Found" sap2010:WorkflowViewState.IdRef="If_1">
+        <If.Then>
+          <Throw DisplayName="Throw Project Error" Exception="[New Exception(&quot;Could not find Test Manager project '&quot; &amp; in_ProjectKey &amp; &quot;' (HTTP &quot; &amp; CInt(apiResponse.StatusCode).ToString &amp; &quot;). Check the project key and that the external app has the TM.Projects scope. Response: &quot; &amp; apiResponse.TextContent)]" sap2010:WorkflowViewState.IdRef="Throw_1" />
+        </If.Then>
+      </If>
+      <Assign DisplayName="Read Project ID" sap2010:WorkflowViewState.IdRef="Assign_1">
+        <Assign.To>
+          <OutArgument x:TypeArguments="x:String">[projectId]</OutArgument>
+        </Assign.To>
+        <Assign.Value>
+          <InArgument x:TypeArguments="x:String">[JObject.Parse(apiResponse.TextContent).GetValue("id", StringComparison.OrdinalIgnoreCase).ToString]</InArgument>
+        </Assign.Value>
+      </Assign>
+      <ui:LogMessage DisplayName="Log Project ID" sap2010:WorkflowViewState.IdRef="LogMessage_1" Level="Info" Message="[&quot;Project &quot; &amp; in_ProjectKey &amp; &quot; has ID &quot; &amp; projectId]" />
+    </Sequence>
+    <Sequence DisplayName="2. Read Test Execution Name" sap2010:WorkflowViewState.IdRef="Sequence_3">
+      <uwah:NetHttpRequest BasicAuthPassword="{x:Null}" BasicAuthSecurePassword="{x:Null}" BasicAuthUsername="{x:Null}" BinaryPayload="{x:Null}" ClientCertPassword="{x:Null}" ClientCertPath="{x:Null}" ClientCertSecurePassword="{x:Null}" Cookies="{x:Null}" CustomNegotiatedAuthCredentials="{x:Null}" FilePath="{x:Null}" FormData="{x:Null}" FormDataParts="{x:Null}" LocalFiles="{x:Null}" OutputFileName="{x:Null}" OutputFileTargetFolder="{x:Null}" Parameters="{x:Null}" PathResource="{x:Null}" ProxyConfiguration="{x:Null}" ResourceFiles="{x:Null}" RetryStatusCodes="{x:Null}" TextPayload="{x:Null}" AuthenticationType="OAuthToken" ContinueOnError="True" DisableSslVerification="False" DisplayName="GET Test Execution" EnableCookies="False" FileOverwrite="AutoRename" FollowRedirects="True" InitialDelay="500" MaxRedirects="3" MaxRetryAfterDelay="30000" Method="GET" Multiplier="2" PreferRetryAfterValue="True" RequestBodyType="None" RetryCount="3" SaveRawRequestResponse="False" SaveResponseAsFile="False" TextPayloadContentType="application/json" TextPayloadEncoding="UTF-8" TlsProtocol="Automatic" UseJitter="True" UseOsNegotiatedAuthCredentials="True" sap2010:WorkflowViewState.IdRef="NetHttpRequest_2" Headers="[jsonHeaders]" OAuthToken="[in_AccessToken]" RequestUrl="[in_TestManagerApiUrl &amp; &quot;/&quot; &amp; projectId &amp; &quot;/testexecutions/&quot; &amp; in_TestExecutionId.Trim()]" Result="[apiResponse]">
+        <uwah:NetHttpRequest.TimeoutInMiliseconds>
+          <InArgument x:TypeArguments="s:Nullable(x:Int32)">
+            <Literal x:TypeArguments="s:Nullable(x:Int32)" Value="30000" />
+          </InArgument>
+        </uwah:NetHttpRequest.TimeoutInMiliseconds>
+      </uwah:NetHttpRequest>
+      <If Condition="[CInt(apiResponse.StatusCode) &lt;&gt; 200]" DisplayName="If Test Execution Not Found" sap2010:WorkflowViewState.IdRef="If_2">
+        <If.Then>
+          <Throw DisplayName="Throw Test Execution Error" Exception="[New Exception(&quot;Could not find test execution '&quot; &amp; in_TestExecutionId &amp; &quot;' in project '&quot; &amp; in_ProjectKey &amp; &quot;' (HTTP &quot; &amp; CInt(apiResponse.StatusCode).ToString &amp; &quot;). Check the ID and that the external app has the TM.TestExecutions scope. Response: &quot; &amp; apiResponse.TextContent)]" sap2010:WorkflowViewState.IdRef="Throw_2" />
+        </If.Then>
+      </If>
+      <Assign DisplayName="Read Execution Name" sap2010:WorkflowViewState.IdRef="Assign_2">
+        <Assign.To>
+          <OutArgument x:TypeArguments="x:String">[out_ExecutionName]</OutArgument>
+        </Assign.To>
+        <Assign.Value>
+          <InArgument x:TypeArguments="x:String">[JObject.Parse(apiResponse.TextContent).GetValue("name", StringComparison.OrdinalIgnoreCase).ToString]</InArgument>
+        </Assign.Value>
+      </Assign>
+      <ui:LogMessage DisplayName="Log Execution Name" sap2010:WorkflowViewState.IdRef="LogMessage_2" Level="Info" Message="[&quot;Exporting the &quot; &amp; in_ReportFormat &amp; &quot; report of test execution: &quot; &amp; out_ExecutionName]" />
+    </Sequence>
+    <Sequence DisplayName="3. Start Export Job" sap2010:WorkflowViewState.IdRef="Sequence_4">
+      <uwah:NetHttpRequest BasicAuthPassword="{x:Null}" BasicAuthSecurePassword="{x:Null}" BasicAuthUsername="{x:Null}" BinaryPayload="{x:Null}" ClientCertPassword="{x:Null}" ClientCertPath="{x:Null}" ClientCertSecurePassword="{x:Null}" Cookies="{x:Null}" CustomNegotiatedAuthCredentials="{x:Null}" FilePath="{x:Null}" FormData="{x:Null}" FormDataParts="{x:Null}" LocalFiles="{x:Null}" OutputFileName="{x:Null}" OutputFileTargetFolder="{x:Null}" Parameters="{x:Null}" PathResource="{x:Null}" ProxyConfiguration="{x:Null}" ResourceFiles="{x:Null}" RetryStatusCodes="{x:Null}" TextPayload="{x:Null}" AuthenticationType="OAuthToken" ContinueOnError="True" DisableSslVerification="False" DisplayName="POST Export Test Execution" EnableCookies="False" FileOverwrite="AutoRename" FollowRedirects="True" InitialDelay="500" MaxRedirects="3" MaxRetryAfterDelay="30000" Method="POST" Multiplier="2" PreferRetryAfterValue="True" RequestBodyType="None" RetryCount="1" SaveRawRequestResponse="False" SaveResponseAsFile="False" TextPayloadContentType="application/json" TextPayloadEncoding="UTF-8" TlsProtocol="Automatic" UseJitter="True" UseOsNegotiatedAuthCredentials="True" sap2010:WorkflowViewState.IdRef="NetHttpRequest_3" Headers="[jsonHeaders]" OAuthToken="[in_AccessToken]" RequestUrl="[in_TestManagerApiUrl &amp; &quot;/&quot; &amp; projectId &amp; &quot;/testcaselogs/testexecution/&quot; &amp; in_TestExecutionId.Trim() &amp; &quot;/export?fileExportType=&quot; &amp; in_ReportFormat]" Result="[apiResponse]">
+        <uwah:NetHttpRequest.TimeoutInMiliseconds>
+          <InArgument x:TypeArguments="s:Nullable(x:Int32)">
+            <Literal x:TypeArguments="s:Nullable(x:Int32)" Value="60000" />
+          </InArgument>
+        </uwah:NetHttpRequest.TimeoutInMiliseconds>
+      </uwah:NetHttpRequest>
+      <If Condition="[CInt(apiResponse.StatusCode) &lt; 200 OrElse CInt(apiResponse.StatusCode) &gt; 299]" DisplayName="If Export Request Failed" sap2010:WorkflowViewState.IdRef="If_3">
+        <If.Then>
+          <Throw DisplayName="Throw Export Error" Exception="[New Exception(&quot;Test Manager did not start the export (HTTP &quot; &amp; CInt(apiResponse.StatusCode).ToString &amp; &quot;). Response: &quot; &amp; apiResponse.TextContent)]" sap2010:WorkflowViewState.IdRef="Throw_3" />
+        </If.Then>
+      </If>
+      <Assign DisplayName="Read Export Job ID" sap2010:WorkflowViewState.IdRef="Assign_3">
+        <Assign.To>
+          <OutArgument x:TypeArguments="x:String">[exportJobId]</OutArgument>
+        </Assign.To>
+        <Assign.Value>
+          <InArgument x:TypeArguments="x:String">[JObject.Parse(apiResponse.TextContent).GetValue("id", StringComparison.OrdinalIgnoreCase).ToString]</InArgument>
+        </Assign.Value>
+      </Assign>
+      <ui:LogMessage DisplayName="Log Export Job ID" sap2010:WorkflowViewState.IdRef="LogMessage_3" Level="Info" Message="[&quot;Export job started: &quot; &amp; exportJobId]" />
+    </Sequence>
+    <Sequence DisplayName="4. Wait for Export Job to Finish" sap2010:WorkflowViewState.IdRef="Sequence_5">
+      <Assign DisplayName="Set Poll Deadline" sap2010:WorkflowViewState.IdRef="Assign_4">
+        <Assign.To>
+          <OutArgument x:TypeArguments="s:DateTime">[pollDeadline]</OutArgument>
+        </Assign.To>
+        <Assign.Value>
+          <InArgument x:TypeArguments="s:DateTime">[DateTime.Now.Add(exportTimeout)]</InArgument>
+        </Assign.Value>
+      </Assign>
+      <DoWhile DisplayName="Poll Export Job Status" sap2010:WorkflowViewState.IdRef="DoWhile_1" Condition="[Not {&quot;Completed&quot;, &quot;Failed&quot;, &quot;Cancelled&quot;}.Contains(exportJobStatus) AndAlso DateTime.Now &lt; pollDeadline]">
+        <Sequence DisplayName="Check Export Job" sap2010:WorkflowViewState.IdRef="Sequence_6">
+          <Delay DisplayName="Wait Poll Interval" sap2010:WorkflowViewState.IdRef="Delay_1" Duration="[pollInterval]" />
+          <uwah:NetHttpRequest BasicAuthPassword="{x:Null}" BasicAuthSecurePassword="{x:Null}" BasicAuthUsername="{x:Null}" BinaryPayload="{x:Null}" ClientCertPassword="{x:Null}" ClientCertPath="{x:Null}" ClientCertSecurePassword="{x:Null}" Cookies="{x:Null}" CustomNegotiatedAuthCredentials="{x:Null}" FilePath="{x:Null}" FormData="{x:Null}" FormDataParts="{x:Null}" LocalFiles="{x:Null}" OutputFileName="{x:Null}" OutputFileTargetFolder="{x:Null}" Parameters="{x:Null}" PathResource="{x:Null}" ProxyConfiguration="{x:Null}" ResourceFiles="{x:Null}" RetryStatusCodes="{x:Null}" TextPayload="{x:Null}" AuthenticationType="OAuthToken" ContinueOnError="True" DisableSslVerification="False" DisplayName="GET Export Job Status" EnableCookies="False" FileOverwrite="AutoRename" FollowRedirects="True" InitialDelay="500" MaxRedirects="3" MaxRetryAfterDelay="30000" Method="GET" Multiplier="2" PreferRetryAfterValue="True" RequestBodyType="None" RetryCount="3" SaveRawRequestResponse="False" SaveResponseAsFile="False" TextPayloadContentType="application/json" TextPayloadEncoding="UTF-8" TlsProtocol="Automatic" UseJitter="True" UseOsNegotiatedAuthCredentials="True" sap2010:WorkflowViewState.IdRef="NetHttpRequest_4" Headers="[jsonHeaders]" OAuthToken="[in_AccessToken]" RequestUrl="[in_TestManagerApiUrl &amp; &quot;/&quot; &amp; projectId &amp; &quot;/fileexportjobs/&quot; &amp; exportJobId &amp; &quot;/project&quot;]" Result="[apiResponse]">
+            <uwah:NetHttpRequest.TimeoutInMiliseconds>
+              <InArgument x:TypeArguments="s:Nullable(x:Int32)">
+                <Literal x:TypeArguments="s:Nullable(x:Int32)" Value="30000" />
+              </InArgument>
+            </uwah:NetHttpRequest.TimeoutInMiliseconds>
+          </uwah:NetHttpRequest>
+          <If Condition="[CInt(apiResponse.StatusCode) &lt;&gt; 200]" DisplayName="If Status Check Failed" sap2010:WorkflowViewState.IdRef="If_4">
+            <If.Then>
+              <Throw DisplayName="Throw Status Check Error" Exception="[New Exception(&quot;Could not read export job &quot; &amp; exportJobId &amp; &quot; (HTTP &quot; &amp; CInt(apiResponse.StatusCode).ToString &amp; &quot;). Response: &quot; &amp; apiResponse.TextContent)]" sap2010:WorkflowViewState.IdRef="Throw_4" />
+            </If.Then>
+          </If>
+          <Assign DisplayName="Read Export Job Status" sap2010:WorkflowViewState.IdRef="Assign_5">
+            <Assign.To>
+              <OutArgument x:TypeArguments="x:String">[exportJobStatus]</OutArgument>
+            </Assign.To>
+            <Assign.Value>
+              <InArgument x:TypeArguments="x:String">[JObject.Parse(apiResponse.TextContent).GetValue("fileExportJobStatus", StringComparison.OrdinalIgnoreCase).ToString]</InArgument>
+            </Assign.Value>
+          </Assign>
+          <Assign DisplayName="Read Attachment ID" sap2010:WorkflowViewState.IdRef="Assign_6">
+            <Assign.To>
+              <OutArgument x:TypeArguments="x:String">[attachmentId]</OutArgument>
+            </Assign.To>
+            <Assign.Value>
+              <InArgument x:TypeArguments="x:String">[If(JObject.Parse(apiResponse.TextContent).GetValue("attachmentId", StringComparison.OrdinalIgnoreCase), JValue.CreateNull()).ToString]</InArgument>
+            </Assign.Value>
+          </Assign>
+          <ui:LogMessage DisplayName="Log Export Job Status" sap2010:WorkflowViewState.IdRef="LogMessage_4" Level="Info" Message="[&quot;Export job status: &quot; &amp; exportJobStatus]" />
+        </Sequence>
+      </DoWhile>
+      <If Condition="[exportJobStatus &lt;&gt; &quot;Completed&quot; OrElse String.IsNullOrWhiteSpace(attachmentId)]" DisplayName="If Export Did Not Complete" sap2010:WorkflowViewState.IdRef="If_5">
+        <If.Then>
+          <Throw DisplayName="Throw Export Not Completed" Exception="[New Exception(&quot;Export job &quot; &amp; exportJobId &amp; &quot; ended with status '&quot; &amp; exportJobStatus &amp; &quot;' (no file to download). If the status is still InProgress, the job ran longer than &quot; &amp; exportTimeout.ToString &amp; &quot;.&quot;)]" sap2010:WorkflowViewState.IdRef="Throw_5" />
+        </If.Then>
+      </If>
+    </Sequence>
+    <Sequence DisplayName="5. Download Report File" sap2010:WorkflowViewState.IdRef="Sequence_7">
+      <InvokeMethod DisplayName="Create Output Folder" sap2010:WorkflowViewState.IdRef="InvokeMethod_1" MethodName="CreateDirectory" TargetType="sio:Directory">
+        <InArgument x:TypeArguments="x:String">[in_OutputFolder]</InArgument>
+      </InvokeMethod>
+      <uwah:NetHttpRequest BasicAuthPassword="{x:Null}" BasicAuthSecurePassword="{x:Null}" BasicAuthUsername="{x:Null}" BinaryPayload="{x:Null}" ClientCertPassword="{x:Null}" ClientCertPath="{x:Null}" ClientCertSecurePassword="{x:Null}" Cookies="{x:Null}" CustomNegotiatedAuthCredentials="{x:Null}" FilePath="{x:Null}" FormData="{x:Null}" FormDataParts="{x:Null}" Headers="{x:Null}" LocalFiles="{x:Null}" OutputFileName="{x:Null}" Parameters="{x:Null}" PathResource="{x:Null}" ProxyConfiguration="{x:Null}" ResourceFiles="{x:Null}" RetryStatusCodes="{x:Null}" TextPayload="{x:Null}" AuthenticationType="OAuthToken" ContinueOnError="True" DisableSslVerification="False" DisplayName="GET Download Report Attachment" EnableCookies="False" FileOverwrite="Replace" FollowRedirects="True" InitialDelay="500" MaxRedirects="3" MaxRetryAfterDelay="30000" Method="GET" Multiplier="2" PreferRetryAfterValue="True" RequestBodyType="None" RetryCount="3" SaveRawRequestResponse="False" SaveResponseAsFile="True" TextPayloadContentType="application/json" TextPayloadEncoding="UTF-8" TlsProtocol="Automatic" UseJitter="True" UseOsNegotiatedAuthCredentials="True" sap2010:WorkflowViewState.IdRef="NetHttpRequest_5" OAuthToken="[in_AccessToken]" OutputFileTargetFolder="[in_OutputFolder]" RequestUrl="[in_TestManagerApiUrl &amp; &quot;/&quot; &amp; projectId &amp; &quot;/attachments/project/&quot; &amp; attachmentId &amp; &quot;/download&quot;]" Result="[apiResponse]">
+        <uwah:NetHttpRequest.TimeoutInMiliseconds>
+          <InArgument x:TypeArguments="s:Nullable(x:Int32)">
+            <Literal x:TypeArguments="s:Nullable(x:Int32)" Value="300000" />
+          </InArgument>
+        </uwah:NetHttpRequest.TimeoutInMiliseconds>
+      </uwah:NetHttpRequest>
+      <If Condition="[CInt(apiResponse.StatusCode) &lt;&gt; 200 OrElse apiResponse.File Is Nothing]" DisplayName="If Download Failed" sap2010:WorkflowViewState.IdRef="If_6">
+        <If.Then>
+          <Throw DisplayName="Throw Download Error" Exception="[New Exception(&quot;Could not download the report (HTTP &quot; &amp; CInt(apiResponse.StatusCode).ToString &amp; &quot;). Check that the external app has the TM.Attachments scope.&quot;)]" sap2010:WorkflowViewState.IdRef="Throw_6" />
+        </If.Then>
+      </If>
+      <Assign DisplayName="Set Report File Path" sap2010:WorkflowViewState.IdRef="Assign_7">
+        <Assign.To>
+          <OutArgument x:TypeArguments="x:String">[out_ReportFilePath]</OutArgument>
+        </Assign.To>
+        <Assign.Value>
+          <InArgument x:TypeArguments="x:String">[If(New String() {apiResponse.File.LocalPath, Path.Combine(in_OutputFolder, Path.GetFileName(apiResponse.File.LocalPath)), Path.Combine(Directory.GetCurrentDirectory(), apiResponse.File.LocalPath)}.Select(Function(f) Path.GetFullPath(f)).FirstOrDefault(Function(f) File.Exists(f)), String.Empty)]</InArgument>
+        </Assign.Value>
+      </Assign>
+      <If Condition="[String.IsNullOrEmpty(out_ReportFilePath)]" DisplayName="If Report File Not Found" sap2010:WorkflowViewState.IdRef="If_8">
+        <If.Then>
+          <Throw DisplayName="Throw Report File Not Found" Exception="[New Exception(&quot;The report was downloaded but the file was not found. Reported path: &quot; &amp; apiResponse.File.LocalPath &amp; &quot;; output folder: &quot; &amp; in_OutputFolder)]" sap2010:WorkflowViewState.IdRef="Throw_7" />
+        </If.Then>
+      </If>
+      <ui:LogMessage DisplayName="Log Report Saved" sap2010:WorkflowViewState.IdRef="LogMessage_5" Level="Info" Message="[&quot;Report saved to &quot; &amp; out_ReportFilePath]" />
+    </Sequence>
+  </Sequence>
+</Activity>

@@ -1,0 +1,65 @@
+{
+  "$schema": "https://cloud.uipath.com/draft/2024-12/entry-point",
+  "entryPoints": [
+    {
+      "filePath": "Main.xaml",
+      "uniqueId": "4c0ab1d0-b030-4720-9b9a-9e6e33ebfe02",
+      "type": "process",
+      "input": {
+        "type": "object",
+        "properties": {
+          "in_CloudUrl": {
+            "type": "string",
+            "x-default-expression": "\"https://cloud.uipath.com\"",
+            "default": "https://cloud.uipath.com"
+          },
+          "in_OrganizationName": {
+            "type": "string"
+          },
+          "in_TenantName": {
+            "type": "string"
+          },
+          "in_ExternalAppAssetName": {
+            "type": "string",
+            "x-default-expression": "\"TM_ExternalApp\"",
+            "default": "TM_ExternalApp"
+          },
+          "in_AssetFolderPath": {
+            "type": "string"
+          },
+          "in_ProjectKey": {
+            "type": "string"
+          },
+          "in_TestExecutionId": {
+            "type": "string"
+          },
+          "in_ReportFormat": {
+            "type": "string",
+            "x-default-expression": "\"Pdf\"",
+            "default": "Pdf"
+          },
+          "in_EmailTo": {
+            "type": "string"
+          },
+          "in_EmailCc": {
+            "type": "string"
+          },
+          "in_TestSetKey": {
+            "type": "string"
+          },
+          "in_MaxAgeHours": {
+            "type": "integer",
+            "minimum": -2147483648,
+            "maximum": 2147483647,
+            "x-default-expression": "24",
+            "default": 24
+          },
+          "UiPathEventObjectId": {
+            "type": "string"
+          }
+        },
+        "required": []
+      }
+    }
+  ]
+}
